@@ -36,6 +36,8 @@ Proyecto base para la práctica de Programación de Servicios y Procesos.
    ```
 3. Swagger:
    - http://localhost:8080/swagger-ui/index.html
+4. Interfaz web visual:
+   - http://localhost:8080/
 
 ## Autenticación
 ### Registrar usuario
@@ -73,6 +75,12 @@ Enviar en endpoints protegidos:
 - `POST /api/conversions` (protegido)
 - `PUT /api/conversions/{id}` (protegido)
 - `DELETE /api/conversions/{id}` (protegido)
+
+## Interfaz visual incluida
+- Selector de moneda origen/destino.
+- Cálculo automático en pantalla (`importe * tasa`).
+- Registro y login desde la propia interfaz.
+- Guardado de conversión con token JWT.
 
 ## Recurso principal: CurrencyConversion
 Campos:
