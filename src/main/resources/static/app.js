@@ -17,7 +17,6 @@ const exchangeRate = document.getElementById("exchangeRate");
 const previewResult = document.getElementById("previewResult");
 const output = document.getElementById("output");
 const tokenInfo = document.getElementById("tokenInfo");
-const rateSource = document.getElementById("rateSource");
 
 let token = localStorage.getItem("jwtToken") || "";
 setTokenInfo();
@@ -28,17 +27,13 @@ setEstimatedRate();
 sourceCurrency.addEventListener("change", setEstimatedRate);
 targetCurrency.addEventListener("change", setEstimatedRate);
 sourceAmount.addEventListener("input", updatePreview);
-exchangeRate.addEventListener("input", () => {
-  rateSource.textContent = "Manual";
-  updatePreview();
-});
+exchangeRate.addEventListener("input", updatePreview);
 
 document.getElementById("registerBtn").addEventListener("click", register);
 document.getElementById("loginBtn").addEventListener("click", login);
 document.getElementById("logoutBtn").addEventListener("click", logout);
 document.getElementById("saveConversionBtn").addEventListener("click", saveConversion);
 document.getElementById("listConversionsBtn").addEventListener("click", listConversions);
-document.getElementById("fetchRateBtn").addEventListener("click", fetchRealRate);
 
 function initCurrencySelects() {
   for (const code of currencies) {
@@ -59,7 +54,6 @@ function setEstimatedRate() {
   const to = targetCurrency.value;
   const rate = inferRate(from, to);
   exchangeRate.value = rate.toFixed(6);
-  rateSource.textContent = "Estimación local";
   updatePreview();
 }
 
@@ -68,37 +62,6 @@ function updatePreview() {
   const rate = Number(exchangeRate.value || 0);
   const result = amount * rate;
   previewResult.textContent = Number.isFinite(result) ? result.toFixed(4) : "0.0000";
-}
-
-async function fetchRealRate() {
-  const from = sourceCurrency.value;
-  const to = targetCurrency.value;
-
-  if (from === to) {
-    exchangeRate.value = "1.000000";
-    rateSource.textContent = "Misma moneda";
-    updatePreview();
-    return;
-  }
-
-  try {
-    const res = await fetch(`https://api.exchangerate.host/latest?base=${from}&symbols=${to}`);
-    const data = await res.json();
-    const rate = data?.rates?.[to];
-
-    if (!rate || !Number.isFinite(rate)) {
-      throw new Error("No se pudo obtener tasa real");
-    }
-
-    exchangeRate.value = Number(rate).toFixed(6);
-    rateSource.textContent = "API exchangerate.host";
-    updatePreview();
-    output.textContent = `Tasa actualizada: 1 ${from} = ${Number(rate).toFixed(6)} ${to}`;
-  } catch {
-    rateSource.textContent = "Estimación local (fallback)";
-    setEstimatedRate();
-    output.textContent = "No se pudo consultar API externa. Se usa tasa estimada local.";
-  }
 }
 
 async function register() {
